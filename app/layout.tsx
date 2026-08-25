@@ -51,6 +51,12 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — Where founders meet capital`,
     description: SITE_DESCRIPTION,
   },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/icon.svg',
+  },
   robots: { index: true, follow: true },
 };
 
