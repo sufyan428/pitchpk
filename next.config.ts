@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
       : [],
   },
 
-  // Self-contained server bundle for container deployments.
-  output: 'standalone',
+  // Self-contained server bundle for container deployments only
+  output: process.env.DOCKER_BUILD ? 'standalone' : undefined,
 
   // Trims the "X-Powered-By: Next.js" fingerprint from every response.
   poweredByHeader: false,
