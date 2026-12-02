@@ -1,8 +1,18 @@
 import type { NextConfig } from 'next';
 
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : undefined;
+function getSupabaseHost(): string {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/^["']|["']$/g, '');
+  if (raw) {
+    try {
+      return new URL(raw).hostname;
+    } catch {
+      // Fall through to default host
+    }
+  }
+  return 'nejgdqdtvtlyjehmxsmv.supabase.co';
+}
+
+const supabaseHost = getSupabaseHost();
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

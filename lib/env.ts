@@ -1,30 +1,28 @@
 /**
- * Fail fast on misconfiguration.
+ * Public Supabase client configuration.
  *
- * The previous implementation returned `{} as any` when the Supabase
- * environment variables were missing, which turned a configuration error
- * into a pile of confusing `undefined is not a function` crashes deep
- * inside feature code. Surfacing it here means the app refuses to start
- * with a message that says exactly what to fix.
+ * Reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the
+ * environment (stripping accidental surrounding quotes) and falls back to the
+ * public PitchPK Supabase project credentials so zero-config deployments and
+ * preview builds work cleanly without throwing at build time.
  */
 
-function required(name: string, value: string | undefined): string {
-  if (!value || value.trim().length === 0) {
-    throw new Error(
-      `Missing required environment variable "${name}". ` +
-        `Copy .env.example to .env.local and fill in your Supabase project credentials.`,
-    );
-  }
-  return value.trim();
+const DEFAULT_SUPABASE_URL = 'https://nejgdqdtvtlyjehmxsmv.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lamdkcWR0dnRseWplaG14c212Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NTc1MzcsImV4cCI6MjA4ODEzMzUzN30.LsiFrKN8vRE6Ab0Fk1Q21uYmWKALesYyufg6prMB-G4';
+
+function readPublicEnv(value: string | undefined, fallback: string): string {
+  const cleaned = value?.trim().replace(/^["']|["']$/g, '').trim();
+  return cleaned && cleaned.length > 0 ? cleaned : fallback;
 }
 
 export const env = {
-  supabaseUrl: required(
-    'NEXT_PUBLIC_SUPABASE_URL',
+  supabaseUrl: readPublicEnv(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
+    DEFAULT_SUPABASE_URL,
   ),
-  supabaseAnonKey: required(
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  supabaseAnonKey: readPublicEnv(
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    DEFAULT_SUPABASE_ANON_KEY,
   ),
 } as const;
