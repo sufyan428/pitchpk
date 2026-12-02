@@ -4,15 +4,15 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/providers/theme-provider';
 import { Button, ButtonLink } from '@/components/ui/button';
 
 const LINKS = [
-  { label: 'About', href: '/about' },
   { label: 'How it works', href: '/what-is-pitchpk' },
+  { label: 'About', href: '/about' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Contact', href: '/contact' },
 ];
@@ -22,7 +22,6 @@ export default function Navbar() {
   const [open, setOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
 
-  // Only draw the border once the page has moved, so the hero sits flush.
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -33,25 +32,20 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-shadow',
-        scrolled ? 'glass border-b border-border shadow-e1' : 'bg-transparent',
+        'fixed inset-x-0 top-0 z-50 bg-background transition-colors',
+        scrolled ? 'border-b border-border shadow-e1' : 'border-b border-transparent',
       )}
     >
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
       >
         <Link href="/" className="flex items-center gap-2.5" aria-label="PitchPK home">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-primary font-display text-xl font-extrabold text-primary-foreground shadow-e2">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-base font-extrabold text-primary-foreground">
             P
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-xl font-bold text-primary">
-              Pitch<span className="text-accent">PK</span>
-            </span>
-            <span className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              Venture platform
-            </span>
+          <span className="text-lg font-bold tracking-tight text-foreground">
+            Pitch<span className="text-primary">PK</span>
           </span>
         </Link>
 
@@ -64,10 +58,10 @@ export default function Navbar() {
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+                    'rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-secondary text-primary'
-                      : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground',
+                      ? 'bg-secondary font-semibold text-foreground'
+                      : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground',
                   )}
                 >
                   {link.label}
@@ -77,24 +71,20 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="px-2 text-sm font-semibold text-foreground/80 transition-colors hover:text-primary"
-          >
+          <ButtonLink href="/login" variant="outline" size="sm">
             Sign in
-          </Link>
+          </ButtonLink>
           <ButtonLink href="/signup" size="sm">
             Get started
-            <ArrowRight />
           </ButtonLink>
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon-sm"
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -121,10 +111,10 @@ export default function Navbar() {
                     href={link.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      'block rounded-lg px-3 py-2.5 text-base font-medium transition-colors',
+                      'block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                       pathname === link.href
-                        ? 'bg-primary-soft font-semibold text-primary'
-                        : 'hover:bg-secondary',
+                        ? 'bg-secondary font-semibold text-foreground'
+                        : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground',
                     )}
                   >
                     {link.label}
@@ -142,7 +132,7 @@ export default function Navbar() {
                 Sign in
               </ButtonLink>
               <ButtonLink href="/signup" block onClick={() => setOpen(false)}>
-                Get started free
+                Create account
               </ButtonLink>
             </div>
           </motion.div>

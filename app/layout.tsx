@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Outfit } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 
 import {
   ThemeProvider,
@@ -8,27 +8,22 @@ import {
 import { ToastProvider } from '@/components/ui/toast';
 import './globals.css';
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
-  display: 'swap',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  variable: '--font-display',
   display: 'swap',
 });
 
 const SITE_NAME = 'PitchPK';
 const SITE_DESCRIPTION =
-  'PitchPK connects Pakistani founders with angel investors and venture funds through structured pitches and private, confidential deal rooms.';
+  'PitchPK connects Pakistani founders with investors through structured pitches and private deal rooms.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://pitchpk.app'),
+  metadataBase: new URL('https://pitchpk-eight.vercel.app'),
   title: {
-    default: `${SITE_NAME} — Startup & Investor Marketplace for Pakistan`,
-    template: `%s · ${SITE_NAME}`,
+    default: `${SITE_NAME} | Startup & Investor Marketplace`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -42,19 +37,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Where founders meet capital`,
+    title: `${SITE_NAME} | Startup & Investor Marketplace`,
     description: SITE_DESCRIPTION,
     locale: 'en_PK',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Where founders meet capital`,
+    title: `${SITE_NAME} | Startup & Investor Marketplace`,
     description: SITE_DESCRIPTION,
   },
   icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     apple: '/icon.svg',
   },
   robots: { index: true, follow: true },
@@ -62,8 +55,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf9f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#101513' },
+    { media: '(prefers-color-scheme: light)', color: '#F6F2E9' },
+    { media: '(prefers-color-scheme: dark)', color: '#131713' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -75,18 +68,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en" className={jakarta.variable}>
       <body
         suppressHydrationWarning
         className="min-h-dvh bg-background font-sans text-foreground antialiased"
       >
-        {/* Applies the stored theme before first paint so dark-mode users
-            never see a white flash. Must stay inline and synchronous. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
 
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-200 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
         >
           Skip to content
         </a>

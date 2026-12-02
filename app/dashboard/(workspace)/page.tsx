@@ -1,18 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  ArrowRight,
   Briefcase,
   CalendarClock,
   DollarSign,
   Eye,
   MessageSquare,
-  PlusCircle,
+  Plus,
   Search,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
-  Users,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
@@ -49,9 +46,6 @@ export default async function DashboardOverviewPage() {
   const isPitcher = profile.role === 'pitcher';
   const memberColumn = isPitcher ? 'pitcher_id' : 'investor_id';
 
-  // One round trip for the whole dashboard instead of a waterfall of awaits.
-  // The two role-specific queries are kept separate rather than selected with
-  // a ternary inside Promise.all, which would collapse their result types.
   const [
     myPitchesResult,
     livePitchCountResult,
@@ -96,7 +90,6 @@ export default async function DashboardOverviewPage() {
 
   const activeRooms = activeRoomsResult.count ?? 0;
   const recentRooms = (recentRoomsResult.data ?? []) as unknown as RecentRoom[];
-
   const myPitches = myPitchesResult.data ?? [];
   const totalViews = myPitches.reduce(
     (sum, pitch) => sum + (pitch.views_count ?? 0),
@@ -136,7 +129,7 @@ export default async function DashboardOverviewPage() {
         {
           label: 'Live opportunities',
           value: formatCompactNumber(livePitchCountResult.count ?? 0),
-          icon: <Sparkles />,
+          icon: <TrendingUp />,
         },
         {
           label: 'Active deal rooms',
@@ -150,8 +143,8 @@ export default async function DashboardOverviewPage() {
           tone: 'accent' as const,
         },
         {
-          label: 'Verification',
-          value: profile.is_profile_completed ? 'Verified' : 'Pending',
+          label: 'Profile status',
+          value: profile.is_profile_completed ? 'Verified' : 'Active',
           icon: <ShieldCheck />,
           tone: 'accent' as const,
         },
@@ -164,15 +157,25 @@ export default async function DashboardOverviewPage() {
       <PageHeader
         eyebrow={
           <Badge tone={isPitcher ? 'primary' : 'accent'}>
-            <Sparkles />
-            {isPitcher ? 'Founder workspace' : 'Investor workspace'}
+            {isPitcher ? 'Founder' : 'Investor'}
           </Badge>
         }
         title={`Welcome back, ${firstName}`}
         description={
           isPitcher
-            ? 'Track who is looking at your pitches and pick up the conversations that matter.'
-            : 'Review live deal flow and keep your diligence conversations moving.'
+            ? 'Track pitch interest and continue private investor conversations.'
+            : 'Review active pitches and manage your deal rooms.'
+        }
+        action={
+          isPitcher ? (
+            <ButtonLink href="/dashboard/my-pitches/new" size="sm">
+              <Plus /> New pitch
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/dashboard/browse" size="sm">
+              Browse deals
+            </ButtonLink>
+          )
         }
       />
 
@@ -185,14 +188,14 @@ export default async function DashboardOverviewPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Recent deal activity"
+            title="Recent deal rooms"
             description="Your latest private conversations."
             action={
               <Link
                 href="/dashboard/rooms"
-                className="text-xs font-bold text-primary hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
-                View all rooms
+                View all
               </Link>
             }
           />
@@ -201,11 +204,11 @@ export default async function DashboardOverviewPage() {
             <EmptyState
               className="border-0 bg-transparent py-12"
               icon={<MessageSquare />}
-              title="No conversations yet"
+              title="No deal rooms yet"
               description={
                 isPitcher
-                  ? 'Deal rooms open when a verified investor reaches out about one of your pitches.'
-                  : 'Open a deal room from any pitch to start talking to the founder directly.'
+                  ? 'Rooms appear here when an investor reaches out about your pitch.'
+                  : 'Open any pitch to start a private conversation with its founder.'
               }
               action={
                 <ButtonLink
@@ -213,15 +216,7 @@ export default async function DashboardOverviewPage() {
                   variant="outline"
                   size="sm"
                 >
-                  {isPitcher ? (
-                    <>
-                      <PlusCircle /> Manage pitches
-                    </>
-                  ) : (
-                    <>
-                      <Search /> Browse pitches
-                    </>
-                  )}
+                  {isPitcher ? 'Manage pitches' : 'Browse pitches'}
                 </ButtonLink>
               }
             />
@@ -233,7 +228,7 @@ export default async function DashboardOverviewPage() {
                   <li key={room.id}>
                     <Link
                       href={`/dashboard/rooms/${room.id}`}
-                      className="group flex items-center gap-3 px-6 py-4 transition-colors hover:bg-secondary/40"
+                      className="group flex items-center gap-3 px-6 py-4 transition-colors hover:bg-secondary/60"
                     >
                       <Avatar
                         name={counterpart?.full_name}
@@ -241,7 +236,7 @@ export default async function DashboardOverviewPage() {
                         size="sm"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold transition-colors group-hover:text-primary">
+                        <p className="truncate text-sm font-semibold group-hover:text-primary">
                           {room.pitch?.business_name ?? 'Venture discussion'}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
@@ -253,7 +248,6 @@ export default async function DashboardOverviewPage() {
                       >
                         {room.status ?? 'active'}
                       </Badge>
-                      <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                     </Link>
                   </li>
                 );
@@ -262,79 +256,56 @@ export default async function DashboardOverviewPage() {
           )}
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title="Quick actions" />
-            <div className="space-y-2.5 p-6 pt-4">
-              {isPitcher ? (
-                <>
-                  <ButtonLink href="/dashboard/my-pitches/new" block size="sm">
-                    <PlusCircle />
-                    Create a pitch
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/dashboard/investors"
-                    variant="outline"
-                    block
-                    size="sm"
-                  >
-                    <Briefcase />
-                    Browse the investor network
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/dashboard/community"
-                    variant="outline"
-                    block
-                    size="sm"
-                  >
-                    <Users />
-                    Join the community
-                  </ButtonLink>
-                </>
-              ) : (
-                <>
-                  <ButtonLink href="/dashboard/browse" block size="sm">
-                    <Search />
-                    Browse live pitches
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/dashboard/rooms"
-                    variant="outline"
-                    block
-                    size="sm"
-                  >
-                    <MessageSquare />
-                    Open deal rooms
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/dashboard/settings"
-                    variant="outline"
-                    block
-                    size="sm"
-                  >
-                    <ShieldCheck />
-                    Update investment thesis
-                  </ButtonLink>
-                </>
-              )}
-            </div>
-          </Card>
-
-          <Card className="bg-primary-soft/60 p-6">
-            <div className="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="size-5" />
-            </div>
-            <h3 className="font-display text-base font-bold">
-              Confidential by default
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Deal rooms are private to the two parties, attachments are served
-              through short-lived signed links, and investor-only pitches stay
-              invisible to everyone else — enforced in the database, not just
-              the interface.
-            </p>
-          </Card>
-        </div>
+        <Card>
+          <CardHeader title="Quick links" />
+          <div className="space-y-2.5 p-5">
+            {isPitcher ? (
+              <>
+                <ButtonLink href="/dashboard/my-pitches/new" block size="sm">
+                  <Plus /> Create a pitch
+                </ButtonLink>
+                <ButtonLink
+                  href="/dashboard/investors"
+                  variant="outline"
+                  block
+                  size="sm"
+                >
+                  <Briefcase /> Investor directory
+                </ButtonLink>
+                <ButtonLink
+                  href="/dashboard/community"
+                  variant="outline"
+                  block
+                  size="sm"
+                >
+                  Community feed
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/dashboard/browse" block size="sm">
+                  <Search /> Browse live pitches
+                </ButtonLink>
+                <ButtonLink
+                  href="/dashboard/rooms"
+                  variant="outline"
+                  block
+                  size="sm"
+                >
+                  <MessageSquare /> Deal rooms
+                </ButtonLink>
+                <ButtonLink
+                  href="/dashboard/settings"
+                  variant="outline"
+                  block
+                  size="sm"
+                >
+                  Update preferences
+                </ButtonLink>
+              </>
+            )}
+          </div>
+        </Card>
       </div>
     </div>
   );

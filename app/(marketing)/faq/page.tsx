@@ -18,14 +18,14 @@ const FAQS: FaqItem[] = [
       'No. Publishing a pitch, browsing deal flow, opening a deal room and messaging are all free. There are no listing fees and no success fees.',
   },
   {
-    question: 'Why do you not ask for an email address?',
+    question: 'How do I create an account?',
     answer:
-      'Your mobile number is your account. It is the identifier founders and investors in Pakistan actually use, there is no confirmation link to chase, and it keeps one person to one account. Your number is never shown to other members.',
+      'Pick a simple username, set a password, choose Founder or Investor, and fill in two quick details about your startup or firm. There are no email confirmation links to wait for.',
   },
   {
     question: 'Who can see my pitch?',
     answer:
-      'You choose per pitch. A public pitch is visible to every signed-in member. An investors-only pitch is visible solely to investors who have completed verification — enforced by database policy, so it is not visible even if someone guesses the link.',
+      'You choose per pitch. A public pitch is visible to every signed-in member. An investors-only pitch is visible solely to verified investors, enforced by database policy.',
   },
   {
     question: 'What does investor verification involve?',

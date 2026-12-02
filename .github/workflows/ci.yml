@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://nejgdqdtvtlyjehmxsmv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lamdkcWR0dnRseWplaG14c212Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NTc1MzcsImV4cCI6MjA4ODEzMzUzN30.LsiFrKN8vRE6Ab0Fk1Q21uYmWKALesYyufg6prMB-G4

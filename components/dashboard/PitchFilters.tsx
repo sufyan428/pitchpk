@@ -2,11 +2,10 @@
 
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Loader2, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { PITCH_CATEGORIES } from '@/lib/constants';
-import { Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 
 const SORT_OPTIONS = [
@@ -15,11 +14,6 @@ const SORT_OPTIONS = [
   { value: 'ask-asc', label: 'Smallest ask' },
 ] as const;
 
-/**
- * Filter state lives in the URL, so a filtered view is shareable, survives a
- * refresh, and lets the results render on the server. The previous version
- * fired a database query on every keystroke; the input is debounced here.
- */
 export default function PitchFilters() {
   const router = useRouter();
   const pathname = usePathname();
@@ -33,8 +27,6 @@ export default function PitchFilters() {
   const [query, setQuery] = React.useState(activeQuery);
   const [lastUrlQuery, setLastUrlQuery] = React.useState(activeQuery);
 
-  // Keep the box in sync when the URL changes from elsewhere (Reset, back
-  // button, a shared link). Adjusted during render rather than in an effect.
   if (lastUrlQuery !== activeQuery) {
     setLastUrlQuery(activeQuery);
     setQuery(activeQuery);
@@ -68,62 +60,58 @@ export default function PitchFilters() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative w-full sm:max-w-md">
-          <Input
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by company name…"
+            placeholder="Search company or sector..."
             aria-label="Search pitches by company name"
-            leadingIcon={<Search />}
-            trailing={
-              isPending ? (
-                <span className="pr-2 text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" />
-                </span>
-              ) : undefined
-            }
+            className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
+          {isPending ? (
+            <Loader2 className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          ) : null}
         </div>
 
-        <label className="sr-only" htmlFor="pitch-sort">
-          Sort pitches
-        </label>
-        <select
-          id="pitch-sort"
-          value={activeSort}
-          onChange={(event) => push({ sort: event.target.value })}
-          className="h-11 cursor-pointer rounded-lg border border-border bg-input px-3 text-sm font-medium focus:border-primary focus:outline-none focus:ring-4 focus:ring-ring/15"
-        >
-          {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        {hasFilters ? (
-          <Button
-            variant="ghost"
-            size="md"
-            onClick={() => push({ q: null, category: null, sort: null })}
+        <div className="flex items-center gap-2">
+          <label className="sr-only" htmlFor="pitch-sort">
+            Sort pitches
+          </label>
+          <select
+            id="pitch-sort"
+            value={activeSort}
+            onChange={(event) => push({ sort: event.target.value })}
+            className="h-10 cursor-pointer rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
           >
-            <X />
-            Reset
-          </Button>
-        ) : null}
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          {hasFilters ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => push({ q: null, category: null, sort: null })}
+            >
+              <X />
+              Reset
+            </Button>
+          ) : null}
+        </div>
       </div>
 
+      {/* Reference-style Dark Pill Active Sector Strip */}
       <div
         role="group"
         aria-label="Filter by category"
-        className="scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1"
+        className="scrollbar-none flex items-center gap-2 overflow-x-auto pb-1"
       >
-        <SlidersHorizontal
-          className="size-4 shrink-0 text-muted-foreground"
-          aria-hidden
-        />
         {['All', ...PITCH_CATEGORIES].map((category) => {
           const selected = activeCategory === category;
           return (
@@ -133,10 +121,10 @@ export default function PitchFilters() {
               aria-pressed={selected}
               onClick={() => push({ category })}
               className={cn(
-                'shrink-0 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors',
+                'shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors',
                 selected
-                  ? 'bg-primary text-primary-foreground shadow-e1'
-                  : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                  ? 'bg-foreground text-background'
+                  : 'border border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground',
               )}
             >
               {category}

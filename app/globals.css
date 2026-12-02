@@ -1,110 +1,120 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
-/*
-  Dark mode is class-driven rather than media-driven so the header toggle can
-  override the OS preference. The no-flash script in app/layout.tsx sets the
-  class before first paint.
-*/
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
-   Design tokens
-
-   Every colour in the product resolves to one of these semantic names. The
-   old stylesheet hard-coded hexes in half a dozen places (`.dashboard-card`,
-   `body`, ad-hoc `bg-neutral-100`/`text-red-600` in components), which is why
-   the theme looked inconsistent and had no dark mode at all.
+   Warm Cream & Botanical Sage Design System
+   Calm, tactile, zero glassmorphism, high readability.
 --------------------------------------------------------------------------- */
 :root {
-  --radius: 0.875rem;
+  --radius: 1rem;
 
-  /* Warm paper neutrals keep the marketplace from feeling like a spreadsheet */
-  --background: oklch(0.985 0.004 95);
-  --foreground: oklch(0.21 0.012 60);
+  /* Warm Linen Cream Canvas */
+  --background: #f6f2e9;
+  --foreground: #1e241e;
 
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
+  /* Soft Botanical Sage Sidebar */
+  --sidebar: #dde5d8;
+  --sidebar-border: #ccd7c7;
+  --sidebar-active: #faf7f0;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
+  /* Elevated Warm Ivory Surfaces */
+  --card: #fffdf8;
+  --card-foreground: #1e241e;
 
-  /* Deep emerald: capital, trust, and the national green */
-  --primary: oklch(0.44 0.098 163);
-  --primary-foreground: oklch(0.99 0.005 160);
-  --primary-soft: oklch(0.955 0.022 163);
+  --popover: #fffdf8;
+  --popover-foreground: #1e241e;
 
-  --secondary: oklch(0.955 0.008 90);
-  --secondary-foreground: oklch(0.28 0.012 60);
+  /* Deep Forest Emerald Primary */
+  --primary: #1b5e42;
+  --primary-hover: #144933;
+  --primary-foreground: #fffdf8;
+  --primary-soft: #e3eee7;
 
-  --muted: oklch(0.96 0.006 90);
-  --muted-foreground: oklch(0.53 0.014 65);
+  /* Warm Sand Secondary */
+  --secondary: #ede7da;
+  --secondary-foreground: #2c332c;
 
-  /* Amber: the "deal" accent — asks, equity, calls to action */
-  --accent: oklch(0.62 0.15 62);
-  --accent-foreground: oklch(0.99 0.005 90);
-  --accent-soft: oklch(0.96 0.035 75);
+  --muted: #efeae0;
+  --muted-foreground: #626a61;
 
-  --destructive: oklch(0.55 0.196 27);
-  --destructive-foreground: oklch(0.99 0.005 90);
-  --destructive-soft: oklch(0.955 0.03 25);
+  /* Warm Terracotta Accent */
+  --accent: #d97852;
+  --accent-hover: #c56540;
+  --accent-foreground: #fffdf8;
+  --accent-soft: #f7e4d6;
+  --accent-card: #f6e1cc;
 
-  --success: oklch(0.55 0.13 155);
-  --success-soft: oklch(0.955 0.035 155);
+  --destructive: #c43c35;
+  --destructive-foreground: #fffdf8;
+  --destructive-soft: #fae5e3;
 
-  --warning: oklch(0.66 0.14 75);
+  --success: #1b6b49;
+  --success-soft: #e0f0e8;
 
-  --border: oklch(0.912 0.008 85);
-  --input: oklch(0.978 0.005 90);
-  --ring: oklch(0.44 0.098 163);
+  --warning: #b8761c;
 
-  --shadow-color: 60 20% 30%;
+  --border: #e4dccd;
+  --input: #fffdf8;
+  --ring: #1b5e42;
+
+  --shadow-color: 35 20% 22%;
 }
 
 .dark {
-  --background: oklch(0.16 0.012 165);
-  --foreground: oklch(0.96 0.006 90);
+  --background: #131713;
+  --foreground: #f2eee4;
 
-  --card: oklch(0.205 0.014 165);
-  --card-foreground: var(--foreground);
+  --sidebar: #1a201a;
+  --sidebar-border: #262e26;
+  --sidebar-active: #242c24;
 
-  --popover: oklch(0.225 0.014 165);
-  --popover-foreground: var(--foreground);
+  --card: #1c211c;
+  --card-foreground: #f2eee4;
 
-  /* Lifted to emerald-400 so it reads as a light source on a dark ground */
-  --primary: oklch(0.78 0.145 163);
-  --primary-foreground: oklch(0.19 0.04 165);
-  --primary-soft: oklch(0.28 0.038 165);
+  --popover: #202620;
+  --popover-foreground: #f2eee4;
 
-  --secondary: oklch(0.26 0.014 165);
-  --secondary-foreground: oklch(0.93 0.008 90);
+  --primary: #4ca87e;
+  --primary-hover: #5bb98e;
+  --primary-foreground: #0e1410;
+  --primary-soft: #1f3328;
 
-  --muted: oklch(0.25 0.012 165);
-  --muted-foreground: oklch(0.7 0.014 90);
+  --secondary: #222822;
+  --secondary-foreground: #e5e0d4;
 
-  --accent: oklch(0.78 0.14 72);
-  --accent-foreground: oklch(0.22 0.05 60);
-  --accent-soft: oklch(0.3 0.05 70);
+  --muted: #1f251f;
+  --muted-foreground: #9ca59a;
 
-  --destructive: oklch(0.68 0.17 24);
-  --destructive-foreground: oklch(0.17 0.03 25);
-  --destructive-soft: oklch(0.29 0.06 25);
+  --accent: #e58e69;
+  --accent-hover: #ee9e7b;
+  --accent-foreground: #19130f;
+  --accent-soft: #33251d;
+  --accent-card: #29211b;
 
-  --success: oklch(0.75 0.14 158);
-  --success-soft: oklch(0.28 0.05 158);
+  --destructive: #e0645d;
+  --destructive-foreground: #1a1110;
+  --destructive-soft: #331d1c;
 
-  --warning: oklch(0.79 0.14 78);
+  --success: #52b889;
+  --success-soft: #1c3328;
 
-  --border: oklch(0.3 0.014 165);
-  --input: oklch(0.24 0.014 165);
-  --ring: oklch(0.78 0.145 163);
+  --warning: #e0a54a;
 
-  --shadow-color: 165 40% 3%;
+  --border: #2a312a;
+  --input: #191e19;
+  --ring: #4ca87e;
+
+  --shadow-color: 120 20% 2%;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-active: var(--sidebar-active);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -119,6 +129,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-card: var(--accent-card);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
@@ -129,23 +140,24 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
 
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-e1: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-e1: 0 1px 2px hsl(var(--shadow-color) / 0.05);
   --shadow-e2:
-    0 1px 3px hsl(var(--shadow-color) / 0.07), 0 1px 2px hsl(var(--shadow-color) / 0.04);
+    0 2px 8px -2px hsl(var(--shadow-color) / 0.07),
+    0 1px 2px hsl(var(--shadow-color) / 0.04);
   --shadow-e3:
-    0 10px 24px -8px hsl(var(--shadow-color) / 0.14),
-    0 4px 10px -4px hsl(var(--shadow-color) / 0.08);
+    0 12px 26px -10px hsl(var(--shadow-color) / 0.12),
+    0 4px 10px -4px hsl(var(--shadow-color) / 0.06);
   --shadow-e4:
-    0 24px 48px -16px hsl(var(--shadow-color) / 0.22),
-    0 8px 20px -8px hsl(var(--shadow-color) / 0.1);
+    0 22px 44px -16px hsl(var(--shadow-color) / 0.18),
+    0 8px 18px -8px hsl(var(--shadow-color) / 0.08);
 }
 
 @layer base {
@@ -161,19 +173,14 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-feature-settings:
-      'rlig' 1,
-      'calt' 1,
-      'ss01' 1;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* One consistent, always-visible keyboard focus treatment. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-    border-radius: var(--radius-sm);
+    border-radius: 0.5rem;
   }
 
   ::selection {
@@ -185,8 +192,8 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), sans-serif;
-    letter-spacing: -0.022em;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -194,7 +201,6 @@
     text-wrap: pretty;
   }
 
-  /* Native controls should follow the theme instead of forcing a light UA skin */
   input,
   textarea,
   select {
@@ -220,28 +226,6 @@
 }
 
 @layer components {
-  /* Ambient brand wash used behind hero and empty states. */
-  .brand-glow {
-    background-image:
-      radial-gradient(
-        60rem 30rem at 50% -10%,
-        color-mix(in oklch, var(--primary) 16%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        40rem 24rem at 85% 10%,
-        color-mix(in oklch, var(--accent) 12%, transparent),
-        transparent 70%
-      );
-  }
-
-  .glass {
-    background: color-mix(in oklch, var(--card) 78%, transparent);
-    backdrop-filter: saturate(180%) blur(14px);
-    -webkit-backdrop-filter: saturate(180%) blur(14px);
-  }
-
-  /* Hides a scroll container's bar without losing scrollability. */
   .scrollbar-none {
     scrollbar-width: none;
   }
@@ -250,21 +234,19 @@
   }
 }
 
-/* Slim, theme-aware scrollbars. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
-  border: 3px solid transparent;
+  background: #cfc8b8;
+  border: 2px solid transparent;
   background-clip: content-box;
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
-  background-clip: content-box;
+.dark ::-webkit-scrollbar-thumb {
+  background: #333c33;
 }

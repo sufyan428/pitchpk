@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Search, ShieldCheck } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
-import { Badge, EmptyState, PageHeader } from '@/components/ui/primitives';
+import { EmptyState, PageHeader } from '@/components/ui/primitives';
 import PitchFilters from '@/components/dashboard/PitchFilters';
 import PitchCard, { type PitchCardData } from '@/components/dashboard/PitchCard';
 
@@ -14,7 +14,6 @@ type SearchParams = Promise<{
   sort?: string;
 }>;
 
-/** Escapes PostgREST pattern metacharacters so a `%` in a search is literal. */
 function escapeLike(term: string) {
   return term.replace(/[%_\\]/g, (match) => `\\${match}`);
 }
@@ -32,7 +31,8 @@ export default async function BrowsePitchesPage({
     .select(
       'id, business_name, category, description, funding_amount, equity_offered, visibility, views_count, created_at, founder:profiles!pitches_pitcher_id_fkey(full_name, avatar_url)',
     )
-    .eq('status', 'published');
+    .eq('status', 'published')
+    .gt('equity_offered', 0);
 
   if (category && category !== 'All') {
     query = query.eq('category', category);
@@ -52,22 +52,14 @@ export default async function BrowsePitchesPage({
         ? query.order('funding_amount', { ascending: true })
         : query.order('created_at', { ascending: false });
 
-  // Row-level security already limits this to public pitches plus, for a
-  // verified investor, the investor-only ones. No client-side filtering needed.
   const { data, error } = await query.limit(60);
   const pitches = (data ?? []) as unknown as PitchCardData[];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow={
-          <Badge tone="primary">
-            <ShieldCheck />
-            Verified deal flow
-          </Badge>
-        }
-        title="Browse startup pitches"
-        description="Early-stage Pakistani ventures raising seed and growth capital, with the numbers laid out up front."
+        title="Browse pitches"
+        description={`${pitches.length} active ${pitches.length === 1 ? 'venture' : 'ventures'} raising capital.`}
       />
 
       <PitchFilters />
@@ -76,29 +68,24 @@ export default async function BrowsePitchesPage({
         <EmptyState
           icon={<Search />}
           title="Could not load pitches"
-          description="Refresh the page. If this keeps happening, your session may have expired — sign out and back in."
+          description="Refresh the page or sign in again."
         />
       ) : pitches.length === 0 ? (
         <EmptyState
           icon={<Search />}
-          title="No pitches match those filters"
-          description="Try a different category, or clear the search to see everything currently raising."
+          title="No matching pitches"
+          description="Try another sector or clear your search filter."
         />
       ) : (
-        <>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {pitches.length} {pitches.length === 1 ? 'venture' : 'ventures'} found
-          </p>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {pitches.map((pitch) => (
-              <PitchCard
-                key={pitch.id}
-                pitch={pitch}
-                href={`/dashboard/browse/${pitch.id}`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {pitches.map((pitch) => (
+            <PitchCard
+              key={pitch.id}
+              pitch={pitch}
+              href={`/dashboard/browse/${pitch.id}`}
+            />
+          ))}
+        </div>
       )}
     </div>
   );

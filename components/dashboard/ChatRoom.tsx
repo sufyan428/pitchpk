@@ -420,7 +420,7 @@ export default function ChatRoom({
             </span>
             {upcomingMeetings[0]!.agenda ? (
               <span className="truncate opacity-90">
-                — {upcomingMeetings[0]!.agenda}
+                : {upcomingMeetings[0]!.agenda}
               </span>
             ) : null}
           </div>
@@ -559,7 +559,7 @@ export default function ChatRoom({
           <div className="border-t border-border bg-secondary/40 px-4 py-4 text-center text-xs font-medium text-muted-foreground">
             This deal room is closed
             {room.closed_at
-              ? ` — archived ${format(new Date(room.closed_at), 'd MMM yyyy')}`
+              ? ` (archived ${format(new Date(room.closed_at), 'd MMM yyyy')})`
               : ''}
             .
           </div>

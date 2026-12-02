@@ -1,11 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { FileText, Globe, Lock, Phone, Save, User } from 'lucide-react';
+import { FileText, Globe, Lock, Save, User } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { toUserMessage } from '@/lib/errors';
-import { formatPhone } from '@/lib/phone';
+import { formatMemberHandle } from '@/lib/phone';
 import { MIN_PASSWORD_LENGTH } from '@/lib/constants';
 import { useSession } from '@/components/providers/session-provider';
 import { Button } from '@/components/ui/button';
@@ -135,15 +135,13 @@ export default function ProfileSettingsForm() {
           </Field>
 
           <Field
-            label="Mobile number"
-            hint="Your number is your login and cannot be changed here. Contact support if it needs to move."
-            icon={<Phone className="size-3.5" />}
+            label="Account handle"
+            hint="Your login identifier on PitchPK."
           >
             <Input
-              value={formatPhone(profile.phone_number)}
+              value={formatMemberHandle(profile.phone_number, profile.full_name)}
               readOnly
               disabled
-              leadingIcon={<Phone />}
             />
           </Field>
 

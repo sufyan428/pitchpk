@@ -52,7 +52,7 @@ export default function AboutPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           A marketplace where a founder in Multan and a founder in Karachi get
           the same shot at the same investor. Founders publish a structured
-          pitch — the problem, the plan, the ask, the equity, the traction.
+          pitch: the problem, the plan, the ask, the equity, and the traction.
           Verified investors browse that deal flow, and when something looks
           right, they open a private room and talk directly.
         </p>

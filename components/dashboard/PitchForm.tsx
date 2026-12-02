@@ -539,7 +539,7 @@ export default function PitchForm({
         </Field>
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 border-t border-border bg-card/90 px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-lg sm:border sm:px-6">
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-card px-4 py-4 shadow-e2 sm:mx-0 sm:rounded-2xl sm:border sm:px-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
             {mode === 'create'

@@ -1,29 +1,14 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Briefcase,
-  CheckCircle2,
-  Eye,
-  Lock,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react';
-
 import { createPublicClient } from '@/lib/supabase/public';
 import { formatCompactCurrency, formatCompactNumber } from '@/lib/format';
 import { PITCH_CATEGORIES } from '@/lib/constants';
 import { ButtonLink } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/primitives';
 
-/** Live figures, refreshed hourly — no invented vanity metrics. */
 export const revalidate = 3600;
 
 async function loadPlatformStats() {
   try {
-    // Signed-out visitors have no table grants, so this goes through an
-    // aggregate-only RPC rather than exposing rows to `anon`.
     const { data } = await createPublicClient().rpc('platform_stats');
     const row = data?.[0];
     return {
@@ -31,44 +16,60 @@ async function loadPlatformStats() {
       investors: Number(row?.verified_investors ?? 0),
     };
   } catch {
-    // The landing page must render even if the database is unreachable.
     return { pitches: 0, investors: 0 };
   }
 }
 
-const FEATURES = [
+const PREVIEW_DEALS = [
   {
-    icon: <ShieldCheck />,
-    title: 'Privacy you actually control',
-    body: 'Publish a pitch to the whole network, or restrict it to verified investors only. The restriction is enforced by database policy, not by hiding a button.',
+    name: 'KisanPay',
+    sector: 'Agritech',
+    ask: '$120k',
+    equity: '10%',
+    city: 'Lahore',
+    tone: 'bg-[#DCE8DC] text-[#1B5E42]',
   },
   {
-    icon: <MessageSquare />,
-    title: 'Private deal rooms',
-    body: 'One room per investor per pitch. Real-time messaging, file attachments served over short-lived signed links, and a shared meeting schedule.',
+    name: 'Zayr Health',
+    sector: 'HealthTech',
+    ask: '$200k',
+    equity: '12%',
+    city: 'Karachi',
+    tone: 'bg-[#F5E0D3] text-[#9E4927]',
   },
   {
-    icon: <Eye />,
-    title: 'Honest analytics',
-    body: 'See how many distinct investors opened your pitch and how many rooms it produced. Counted once per viewer, server-side, so the number means something.',
+    name: 'FleetGrid',
+    sector: 'Logistics',
+    ask: '$150k',
+    equity: '8%',
+    city: 'Islamabad',
+    tone: 'bg-[#E3E7F0] text-[#2B4370]',
+  },
+  {
+    name: 'BazaarFlow',
+    sector: 'Fintech',
+    ask: '$250k',
+    equity: '14%',
+    city: 'Karachi',
+    tone: 'bg-[#EFE6D2] text-[#7D5817]',
   },
 ];
 
 const STEPS = [
   {
-    step: '01',
-    title: 'Sign up with your mobile number',
-    body: 'Name, number, password. No email, no verification links to chase.',
+    num: '01',
+    title: 'Pick your role',
+    body: 'Create an account with a simple username, password, and two quick details.',
   },
   {
-    step: '02',
+    num: '02',
     title: 'Publish or browse',
-    body: 'Founders fill in a structured pitch. Investors verify once, then get full deal flow.',
+    body: 'Founders share structured numbers. Investors filter active startups by sector.',
   },
   {
-    step: '03',
-    title: 'Talk in a private room',
-    body: 'An investor opens a room, you both talk, share documents, and lock in a meeting.',
+    num: '03',
+    title: 'Meet in private rooms',
+    body: 'Start a direct conversation, share pitch files, and book a meeting inside PitchPK.',
   },
 ];
 
@@ -77,129 +78,165 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="brand-glow relative overflow-hidden px-4 pb-20 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-        <div className="mx-auto max-w-4xl space-y-7 text-center">
-          <Badge tone="primary" className="px-3.5 py-1.5 text-xs">
-            <Sparkles />
-            Startup &amp; investment marketplace for Pakistan
-          </Badge>
+      {/* Split Hero with Tactile Workspace Preview */}
+      <section className="px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-6">
+            <Badge tone="primary" className="px-3 py-1">
+              Pakistan Startup Marketplace
+            </Badge>
 
-          <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-            Where visionary{' '}
-            <span className="text-primary underline decoration-accent/50 decoration-4 underline-offset-8">
-              founders
-            </span>{' '}
-            meet smart capital
-          </h1>
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
+              Structured pitches and private deal rooms.
+            </h1>
 
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            PitchPK connects high-growth Pakistani startups with verified angel
-            investors through structured pitches, real numbers, and private deal
-            rooms built for confidential diligence.
-          </p>
+            <p className="max-w-lg text-base leading-relaxed text-muted-foreground">
+              PitchPK brings Pakistani founders and verified investors into one calm workspace with clear numbers, direct chat, and scheduled meetings.
+            </p>
 
-          <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
-            <ButtonLink href="/signup?role=pitcher" size="lg" className="w-full sm:w-auto">
-              <TrendingUp />
-              Pitch your startup
-            </ButtonLink>
-            <ButtonLink
-              href="/signup?role=investor"
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              <Briefcase />
-              Join as an investor
-            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <ButtonLink href="/signup?role=pitcher" size="lg">
+                Pitch your startup
+              </ButtonLink>
+              <ButtonLink href="/signup?role=investor" variant="outline" size="lg">
+                Join as investor
+              </ButtonLink>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Want to look around first?{' '}
+              <Link href="/login" className="font-semibold text-primary hover:underline">
+                Try the 1-click Founder or Investor demo
+              </Link>
+            </p>
           </div>
 
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-xs font-semibold text-muted-foreground">
-            <li className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-4 text-primary" />
-              Free for early-stage founders
-            </li>
-            <li className="flex items-center gap-1.5">
-              <ShieldCheck className="size-4 text-primary" />
-              Verified investor access
-            </li>
-            <li className="flex items-center gap-1.5">
-              <Lock className="size-4 text-primary" />
-              Per-pitch confidentiality
-            </li>
-          </ul>
+          {/* Interactive-style Botanical Sage & Warm Cream Preview Frame */}
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-e4">
+              <div className="grid grid-cols-12">
+                {/* Mini Botanical Sage Sidebar */}
+                <div className="col-span-4 border-r border-sidebar-border bg-sidebar p-4">
+                  <div className="mb-5 flex items-center gap-2">
+                    <span className="flex size-6 items-center justify-center rounded-lg bg-primary text-xs font-extrabold text-primary-foreground">
+                      P
+                    </span>
+                    <span className="text-sm font-bold text-foreground">PitchPK</span>
+                  </div>
+                  <div className="space-y-1.5 text-xs">
+                    <div className="rounded-xl px-2.5 py-2 text-muted-foreground">
+                      Overview
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-sidebar-active px-2.5 py-2 font-semibold text-foreground shadow-e1">
+                      <span>Browse Deals</span>
+                      <span className="text-[10px] text-muted-foreground">&rsaquo;</span>
+                    </div>
+                    <div className="rounded-xl px-2.5 py-2 text-muted-foreground">
+                      Deal Rooms
+                    </div>
+                    <div className="rounded-xl px-2.5 py-2 text-muted-foreground">
+                      Investors
+                    </div>
+                  </div>
+
+                  <div className="mt-6 rounded-2xl bg-accent-card p-3 text-center">
+                    <p className="text-[11px] font-bold text-foreground">Private Rooms</p>
+                    <span className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-[10px] font-semibold text-accent-foreground">
+                      Open Demo
+                    </span>
+                  </div>
+                </div>
+
+                {/* Mini Warm Cream Deal Grid */}
+                <div className="col-span-8 bg-background p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground">
+                        PitchPK &rsaquo; Browse Deals
+                      </p>
+                      <p className="text-base font-bold text-foreground">Active Pitches</p>
+                    </div>
+                    <span className="rounded-full bg-foreground px-2.5 py-1 text-[10px] font-semibold text-background">
+                      All {Math.max(stats.pitches, 4)}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {PREVIEW_DEALS.map((deal) => (
+                      <div
+                        key={deal.name}
+                        className="rounded-2xl border border-border bg-card p-3 shadow-e1"
+                      >
+                        <div
+                          className={`mb-2.5 flex h-14 items-end rounded-xl p-2.5 text-[10px] font-bold ${deal.tone}`}
+                        >
+                          {deal.sector}
+                        </div>
+                        <p className="truncate text-xs font-bold text-foreground">
+                          {deal.name}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">{deal.city}</p>
+                        <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-[11px] font-semibold">
+                          <span className="text-primary">{deal.ask}</span>
+                          <span className="text-accent">{deal.equity}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Live platform figures */}
-      <section
-        aria-label="Platform activity"
-        className="border-y border-border bg-secondary/40 py-12"
-      >
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-4 text-center sm:px-6 md:grid-cols-4 lg:px-8">
-          <StatBlock
-            value={formatCompactNumber(stats.pitches)}
-            label="Live pitches"
-          />
-          <StatBlock
-            value={formatCompactNumber(stats.investors)}
-            label="Verified investors"
-          />
-          <StatBlock value={formatCompactCurrency(0)} label="Platform fees" />
-          <StatBlock value="100%" label="Rooms private by default" />
+      {/* Live Figures */}
+      <section aria-label="Platform activity" className="border-y border-border bg-card py-10">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 text-center sm:px-6 md:grid-cols-4 lg:px-8">
+          <StatBlock value={formatCompactNumber(stats.pitches)} label="Live pitches" />
+          <StatBlock value={formatCompactNumber(stats.investors)} label="Verified investors" />
+          <StatBlock value={formatCompactCurrency(0)} label="Platform fee" />
+          <StatBlock value="Private" label="Deal rooms" />
         </div>
       </section>
 
       {/* Sectors */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-10 space-y-3 text-center">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            Built for the sectors Pakistan is actually building in
-          </h2>
-          <p className="mx-auto max-w-xl text-sm text-muted-foreground sm:text-base">
-            Every pitch is tagged, filterable, and comparable on the numbers that
-            matter — the ask, the equity, and the traction behind it.
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 text-center">
+          <h2 className="text-2xl font-bold sm:text-3xl">Explore active sectors</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Filter startups by sector, funding ask, and equity offered.
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3">
-          {PITCH_CATEGORIES.filter((category) => category !== 'Other').map(
-            (category) => (
-              <Link
-                key={category}
-                href="/signup?role=investor"
-                className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-e2"
-              >
-                {category}
-              </Link>
-            ),
-          )}
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {PITCH_CATEGORIES.filter((category) => category !== 'Other').map((category) => (
+            <Link
+              key={category}
+              href="/login"
+              className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            >
+              {category}
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="border-y border-border bg-secondary/30 px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-12 space-y-3 text-center">
-            <span className="text-xs font-bold uppercase tracking-wider text-accent">
-              How it works
-            </span>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              Three steps from idea to conversation
-            </h2>
+      {/* Three Steps */}
+      <section className="border-y border-border bg-sidebar/60 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl font-bold sm:text-3xl">How PitchPK works</h2>
           </div>
 
-          <ol className="grid gap-6 md:grid-cols-3">
+          <ol className="grid gap-5 md:grid-cols-3">
             {STEPS.map((item) => (
-              <li key={item.step}>
-                <Card className="h-full p-7">
-                  <span className="font-display text-3xl font-extrabold text-primary/25">
-                    {item.step}
+              <li key={item.num}>
+                <Card className="h-full p-6">
+                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">
+                    {item.num}
                   </span>
-                  <h3 className="mt-2 font-display text-lg font-bold">
-                    {item.title}
-                  </h3>
+                  <h3 className="mt-4 text-base font-bold">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {item.body}
                   </p>
@@ -210,62 +247,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-12 space-y-3 text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-accent">
-            The PitchPK advantage
-          </span>
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            Engineered for modern venture standards
+      {/* Clean Solid Emerald CTA */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-primary px-6 py-12 text-center text-primary-foreground sm:px-14">
+          <h2 className="text-2xl font-bold sm:text-4xl">
+            Ready to start a conversation?
           </h2>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <Card key={feature.title} className="space-y-4 p-8">
-              <div className="flex size-12 items-center justify-center rounded-lg bg-primary-soft text-primary [&_svg]:size-6">
-                {feature.icon}
-              </div>
-              <h3 className="font-display text-lg font-bold">{feature.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {feature.body}
-              </p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-xl bg-primary px-6 py-14 text-center text-primary-foreground shadow-e4 sm:px-16">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-accent/25 blur-3xl"
-          />
-          <div className="relative space-y-5">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
-              Ready to accelerate your venture?
-            </h2>
-            <p className="mx-auto max-w-2xl text-base text-primary-foreground/85 sm:text-lg">
-              Join the founders and investors building Pakistan&rsquo;s next
-              generation of companies.
-            </p>
-            <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-              <Link
-                href="/signup?role=pitcher"
-                className="rounded-lg bg-card px-7 py-3.5 text-base font-bold text-primary shadow-e2 transition-transform hover:scale-[1.02]"
-              >
-                Create your free pitch
-              </Link>
-              <Link
-                href="/what-is-pitchpk"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary-foreground/25 px-7 py-3.5 text-base font-bold transition-colors hover:bg-primary-foreground/10"
-              >
-                See how it works
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-primary-foreground/85 sm:text-base">
+            Join with a username and password, or explore the workspace immediately with a demo account.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/signup"
+              className="rounded-full bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-background"
+            >
+              Create account
+            </Link>
+            <Link
+              href="/login"
+              className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-[#c56540]"
+            >
+              Try Demo
+            </Link>
           </div>
         </div>
       </section>
@@ -276,12 +279,8 @@ export default async function HomePage() {
 function StatBlock({ value, label }: { value: string; label: string }) {
   return (
     <div className="space-y-1">
-      <p className="font-display text-3xl font-extrabold text-primary sm:text-4xl">
-        {value}
-      </p>
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground sm:text-sm">
-        {label}
-      </p>
+      <p className="text-2xl font-bold text-primary sm:text-3xl">{value}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
     </div>
   );
 }

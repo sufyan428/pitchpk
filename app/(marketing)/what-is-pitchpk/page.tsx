@@ -5,7 +5,6 @@ import {
   Lock,
   MessageSquare,
   Search,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 
@@ -19,27 +18,24 @@ export const metadata: Metadata = {
 };
 
 const FOUNDER_STEPS = [
-  'Sign up with your name, mobile number and a password.',
-  'Fill in a structured pitch: problem, plan, ask, equity, traction.',
+  'Sign up with a username, password, startup name, and sector.',
+  'Fill in a structured pitch: problem, plan, ask, equity, and traction.',
   'Choose whether it is public or restricted to verified investors.',
-  'Watch unique-viewer counts and answer investors in private rooms.',
+  'Track unique viewers and talk to investors in private rooms.',
 ];
 
 const INVESTOR_STEPS = [
-  'Sign up and complete a one-time verification of who you are.',
-  'Browse and filter live deal flow by sector, ask size and recency.',
+  'Sign up with a username, password, firm name, and focus sector.',
+  'Browse and filter live deal flow by sector, ask size, and recency.',
   'Open a private room on any pitch worth a conversation.',
-  'Share documents, ask diligence questions, and lock in a meeting.',
+  'Share documents, ask diligence questions, and schedule a meeting.',
 ];
 
 export default function WhatIsPitchPkPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="space-y-4 text-center">
-        <Badge tone="primary">
-          <Sparkles />
-          How it works
-        </Badge>
+        <Badge tone="primary">How it works</Badge>
         <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
           One platform, two sides of the table
         </h1>
@@ -104,7 +100,7 @@ export default function WhatIsPitchPkPage() {
           </h3>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Mark a pitch investors-only and it disappears from everyone else&rsquo;s
-            view — enforced by row-level security, not by hiding a link.
+            view, enforced by row-level security, not by hiding a link.
           </p>
         </Card>
         <Card className="space-y-3 p-7">

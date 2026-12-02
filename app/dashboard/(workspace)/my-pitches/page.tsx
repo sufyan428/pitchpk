@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Eye, EyeOff, MessageSquare, PlusCircle, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, MessageSquare, Plus, TrendingUp } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
 import { formatCurrency } from '@/lib/format';
@@ -25,7 +25,6 @@ export default async function MyPitchesPage() {
       )
       .eq('pitcher_id', user.id)
       .order('created_at', { ascending: false }),
-    // One query for all room counts rather than one per card.
     supabase.from('pitch_rooms').select('pitch_id').eq('pitcher_id', user.id),
   ]);
 
@@ -37,31 +36,35 @@ export default async function MyPitchesPage() {
   const list = pitches ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
-        title="Your pitches"
-        description="Track interest, refine the numbers, and control who can see each deal."
+        title="My pitches"
+        description="Manage your active startup pitches and investor visibility."
+        action={
+          <ButtonLink href="/dashboard/my-pitches/new" size="sm">
+            <Plus /> New pitch
+          </ButtonLink>
+        }
       />
 
       {list.length === 0 ? (
         <EmptyState
-          icon={<Sparkles />}
+          icon={<TrendingUp />}
           title="No pitches yet"
-          description="Publish a structured pitch so verified investors can find your venture and open a private deal room."
+          description="Publish your first startup pitch so investors can reach out in a private room."
           action={
-            <ButtonLink href="/dashboard/my-pitches/new" size="lg">
-              <PlusCircle />
-              Create your first pitch
+            <ButtonLink href="/dashboard/my-pitches/new" size="md">
+              <Plus /> Create your first pitch
             </ButtonLink>
           }
         />
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {list.map((pitch) => {
             const roomCount = roomCounts.get(pitch.id) ?? 0;
             return (
               <Card key={pitch.id} className="flex flex-col p-6">
-                <div className="mb-4 flex items-start justify-between gap-2">
+                <div className="mb-4 flex items-center justify-between gap-2">
                   <Badge tone="primary">{pitch.category}</Badge>
                   <Badge
                     tone={pitch.visibility === 'public' ? 'neutral' : 'accent'}
@@ -71,35 +74,33 @@ export default async function MyPitchesPage() {
                   </Badge>
                 </div>
 
-                <h2 className="font-display text-lg font-bold">
-                  {pitch.business_name}
-                </h2>
-                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                <h2 className="text-lg font-bold">{pitch.business_name}</h2>
+                <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
                   {pitch.description}
                 </p>
 
-                <dl className="my-5 grid grid-cols-3 gap-3 rounded-lg border border-border/70 bg-secondary/40 p-3.5">
+                <dl className="my-5 grid grid-cols-3 gap-3 rounded-xl bg-secondary p-3.5">
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <dt className="text-[11px] font-medium text-muted-foreground">
                       Ask
                     </dt>
-                    <dd className="font-display text-sm font-bold text-primary">
+                    <dd className="text-sm font-bold text-primary">
                       {formatCurrency(pitch.funding_amount)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <dt className="text-[11px] font-medium text-muted-foreground">
                       Equity
                     </dt>
-                    <dd className="font-display text-sm font-bold text-accent">
+                    <dd className="text-sm font-bold text-accent">
                       {pitch.equity_offered}%
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <dt className="text-[11px] font-medium text-muted-foreground">
                       Views
                     </dt>
-                    <dd className="font-display text-sm font-bold tabular-nums">
+                    <dd className="text-sm font-bold tabular-nums">
                       {pitch.views_count ?? 0}
                     </dd>
                   </div>

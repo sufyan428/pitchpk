@@ -5,16 +5,16 @@ import { Skeleton } from '@/components/ui/primitives';
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to your PitchPK account with your mobile number.',
+  description: 'Sign in to PitchPK with your username and password.',
 };
 
 export default function LoginPage() {
   return (
     <main
       id="main"
-      className="brand-glow flex min-h-dvh items-center justify-center p-4"
+      className="flex min-h-dvh items-center justify-center bg-background p-4"
     >
-      <Suspense fallback={<Skeleton className="h-[30rem] w-full max-w-md" />}>
+      <Suspense fallback={<Skeleton className="h-[28rem] w-full max-w-md" />}>
         <AuthForm mode="login" />
       </Suspense>
     </main>

@@ -4,18 +4,18 @@ import AuthForm from '@/components/auth/AuthForm';
 import { Skeleton } from '@/components/ui/primitives';
 
 export const metadata: Metadata = {
-  title: 'Create an account',
+  title: 'Create account',
   description:
-    'Join PitchPK as a founder or an investor. All you need is your name, mobile number and a password.',
+    'Join PitchPK as a founder or investor using a simple username and password.',
 };
 
 export default function SignupPage() {
   return (
     <main
       id="main"
-      className="brand-glow flex min-h-dvh items-center justify-center p-4 py-10"
+      className="flex min-h-dvh items-center justify-center bg-background p-4 py-10"
     >
-      <Suspense fallback={<Skeleton className="h-[38rem] w-full max-w-md" />}>
+      <Suspense fallback={<Skeleton className="h-[36rem] w-full max-w-md" />}>
         <AuthForm mode="signup" />
       </Suspense>
     </main>

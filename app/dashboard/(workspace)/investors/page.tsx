@@ -40,7 +40,12 @@ export default async function InvestorNetworkPage() {
     .eq('is_profile_completed', true)
     .order('created_at', { ascending: false });
 
-  const investors = (data ?? []) as unknown as InvestorRow[];
+  const investors = ((data ?? []) as unknown as InvestorRow[]).filter((inv) => {
+    const yrs = inv.investor_details?.experience_years;
+    if (typeof yrs === 'number' && yrs < 0) return false;
+    if (inv.bio && /(.)\1{5,}/.test(inv.bio)) return false;
+    return true;
+  });
 
   return (
     <div className="space-y-8">
